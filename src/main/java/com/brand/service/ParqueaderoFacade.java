@@ -8,40 +8,40 @@ import com.brand.view.IValidarTipo;
 
 public class ParqueaderoFacade {
 
-    private final GestorIngreso gIngreso;
-    private final GestorSalida gSalida;
-    private final ParqueaderoDatos db;
-    private final IValidarPago onValidPayment;
-    private final IValidarTipo onRequestType;
+    private final GestorIngreso gestorIngreso;
+    private final GestorSalida gestorSalida;
+    private final ParqueaderoDatos repositorio;
+    private final IValidarPago validadorPago;
+    private final IValidarTipo validadorTipo;
 
-    public ParqueaderoFacade(IValidarPago onValidPayment, IValidarTipo onRequestType) {
-        gIngreso = new GestorIngreso();
-        gSalida = new GestorSalida(gIngreso);
-        db = ParqueaderoDatos.getInstance();
-        this.onValidPayment = onValidPayment;
-        this.onRequestType = onRequestType;
+    public ParqueaderoFacade(IValidarPago validadorPago, IValidarTipo validadorTipo) {
+        gestorIngreso = new GestorIngreso();
+        gestorSalida = new GestorSalida(gestorIngreso);
+        repositorio = ParqueaderoDatos.getInstance();
+        this.validadorPago = validadorPago;
+        this.validadorTipo = validadorTipo;
     }
 
-    private boolean validarIngreso(String placa) {
-        return gIngreso.registrarIngreso(placa);
+    private boolean verificarIngreso(String placa) {
+        return gestorIngreso.registrarIngreso(placa);
     }
 
-    private boolean validarSalida(String placa) {
-        return gSalida.validarSalida(placa);
+    private boolean verificarSalida(String placa) {
+        return gestorSalida.validarSalida(placa);
     }
 
-    public String registrarIngreso(String placa) {
-        if (!validarIngreso(placa)) {
+    public String registrarVehiculoIngreso(String placa) {
+        if (!verificarIngreso(placa)) {
             return "Error: La placa " + placa + " ya esta dentro del Parqueadero.";
         }
 
-        if (!db.existePlaca(placa)) {
+        if (!repositorio.existePlaca(placa)) {
             // NUEVO
-            var modelo = onRequestType.seleccionarModelo(placa);
-            var tipo = onRequestType.seleccionarTipoVehiculo();
+            var modeloVehiculo = validadorTipo.seleccionarModelo(placa);
+            var tipoVehiculo = validadorTipo.seleccionarTipoVehiculo();
             try {
-                Vehiculo vehiculo = VehiculoFactory.crearVehiculo(tipo, placa, modelo);
-                db.guardar(vehiculo);
+                Vehiculo vehiculo = VehiculoFactory.crearVehiculo(tipoVehiculo, placa, modeloVehiculo);
+                repositorio.guardar(vehiculo);
 
                 return "Vehículo registrado exitosamente.";
             } catch (Exception e) {
@@ -50,24 +50,24 @@ public class ParqueaderoFacade {
         }
 
         // Conclusion => Si existe y No esta dentro del Parqueadero
-        db.registrarIngreso(placa);
+        repositorio.registrarIngreso(placa);
         return "Vehículo registrado exitosamente.";
     }
 
-    public String procesarSalida(String placa) {
-        if(!validarSalida(placa)) {
+    public String procesarVehiculoSalida(String placa) {
+        if(!verificarSalida(placa)) {
             return "Error: La placa " + placa + " NO esta dentro del Parqueadero.";
         }
 
         try {
-            var total = gSalida.calcularCosto(db.buscar(placa));
-            int pago = onValidPayment.validarPago(total);
-            if (pago < 1) {
+            var costoTotal = gestorSalida.calcularCosto(repositorio.buscar(placa));
+            int montoPagado = validadorPago.validarPago(costoTotal);
+            if (montoPagado < 1) {
                 return "Error: al procesar el pago del vehiculo con placas: " + placa;
             }
 
             /// PAAGOOOOOOOOO
-            gSalida.procesarSalida(placa);
+            gestorSalida.procesarSalida(placa);
             return "Gracias por utilizarnos como ella uso el sistema.\nVehiculo con placas:"
                     + placa + " Saliendoooooooo.";
 

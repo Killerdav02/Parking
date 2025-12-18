@@ -50,7 +50,7 @@ public class MenuConsole implements IValidarPago, IValidarTipo {
     private void opcionIngresarVehiculo() {
         System.out.println("--- NUEVO INGRESO ---");
         String placa = leerTexto("Ingrese la Placa: ").toUpperCase();
-        System.out.println(facade.registrarIngreso(placa));
+        System.out.println(facade.registrarVehiculoIngreso(placa));
     }
 
     private int mostrarCategorias() {
@@ -66,7 +66,7 @@ public class MenuConsole implements IValidarPago, IValidarTipo {
     private void opcionRegistrarSalida() {
         System.out.println("--- NUEVA SALIDA ---");
         String placa = leerTexto("Ingrese la Placa: ").toUpperCase();
-        System.out.println(facade.procesarSalida(placa));;
+        System.out.println(facade.procesarVehiculoSalida(placa));;
     }
 
     // Utilidades
